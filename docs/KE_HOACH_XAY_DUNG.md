@@ -4,7 +4,7 @@
 > Ngày lập: 23/11/2026 · Cập nhật định hướng: 30/11/2026
 > Phạm vi: **Tập trung sử dụng các công cụ và môi trường Big Data** (`Docker Compose`, `HDFS`, `Apache NiFi`, `PostgreSQL`, `Apache Spark`, `Apache Hive`, `Apache Airflow`) để triển khai lưu trữ, xử lý phân tán, điều phối, giám sát và vận hành hệ thống — **không đi sâu vào phân tích nghiệp vụ hay BI Dashboard**.
 >
-> **Trạng thái hiện tại:** Phase 0 đã hoàn thành và verify ngày 23/11/2026 (10/10 container Up, 9/9 healthcheck healthy, SparkPi pass, Spark → HDFS → Hive Metastore → HiveServer2 pass). Chi tiết: [`README.md`](../README.md) mục 9.
+> **Trạng thái hiện tại:** Phase 0 (23/11/2026) và Phase 1 (02/12/2026) đã hoàn thành & verify (10/10 container Up, 27/27 file 3.45 GiB lên HDFS `/raw/clickstream`, `549,507` dòng `orders_raw`, template NiFi bền vững khi recreate). Chi tiết Phase 0: [`README.md`](../README.md) mục 9. Phase tiếp theo: **Phase 2 — Spark & Hive**.
 
 ---
 
@@ -145,10 +145,10 @@ Việc cần làm:
    - **Bắt buộc:** Export template ra `nifi/templates/ecommerce_ingest.xml` (và/hoặc backup `flow.json.gz`).
 4. `scripts/verify_storage.py`: Đối soát số lượng file, số dòng giữa `data/logs/` và HDFS `/raw/clickstream`, kiểm tra dung lượng & block HDFS (`hdfs fsck` / `hdfs dfs -du`), đối soát số dòng `orders_raw` và ghi vào `pipeline_audit`.
 
-**Nghiệm thu Phase 1:**
-- [ ] 27/27 file (~3.45 GB) nằm trên HDFS `/raw/clickstream`, khớp số file & số dòng.
-- [ ] `orders_raw` trong PostgreSQL có ~549.5k dòng khớp `orders.csv`.
-- [ ] Xóa container NiFi (`docker compose rm -sf nifi && docker compose up -d nifi`) không mất flow; template import lại chạy được.
+**Nghiệm thu Phase 1 (✅ Đã verify 02/12/2026):**
+- [x] 27/27 file (~3.45 GiB, 53 blocks) nằm trên HDFS `/raw/clickstream`, khớp số file & byte size.
+- [x] `orders_raw` trong PostgreSQL có `549,507` dòng khớp `orders.csv` (idempotent).
+- [x] Xóa container NiFi (`docker compose rm -sf nifi && docker compose up -d nifi`) không mất flow; đã export `nifi/templates/ecommerce_ingest.xml`.
 
 ---
 

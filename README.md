@@ -15,8 +15,8 @@ Dự án triển khai hệ thống Big Data end-to-end trên Docker Compose, t�
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
 | 0 | Nền tảng Docker Compose, healthcheck, volume, git, tài liệu khung | ✅ Hoàn thành & đã verify 23/11/2026 |
-| 1 | Lưu trữ phân tán HDFS + schema Postgres + flow NiFi + đối soát (`verify_storage.py`) | ⬜ Chưa làm |
-| 2 | Xử lý phân tán Spark (Parquet Snappy + JDBC Postgres) + Catalog Hive (`bigdata.*`) | ⬜ Chưa làm |
+| 1 | Lưu trữ phân tán HDFS + schema Postgres + flow NiFi + đối soát (`verify_storage.py`) | ✅ Hoàn thành & đã verify 02/12/2026 |
+| 2 | Xử lý phân tán Spark (Parquet Snappy + JDBC Postgres) + Catalog Hive (`bigdata.*`) | ⬜ Tiếp theo |
 | 3 | Điều phối vận hành Airflow (`LocalExecutor`, DAG `bigdata_ops_pipeline`, retry, audit) | ⬜ Chưa làm |
 | 4 | Kiểm thử vận hành (`down -v`, fault-tolerance), benchmark (CSV vs Parquet, scale worker) & hồ sơ kiến trúc | ⬜ Chưa làm |
 

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Lệnh tắt quản lý môi trường BigLearning trên Windows.
 
