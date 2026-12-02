@@ -434,8 +434,8 @@ docker stats
 |---|---|---|
 | 0 | Hạ tầng Docker Compose, healthcheck, volume, tài liệu khung | ✅ Đã verify 23/11/2026 |
 | 1 | Lưu trữ phân tán HDFS + schema Postgres + flow NiFi + đối soát (`verify_storage.py`) | ✅ Đã verify 02/12/2026 |
-| 2 | Xử lý phân tán Spark (Parquet Snappy + JDBC Postgres) + Catalog Hive (`bigdata.*`) | ⬜ Tiếp theo |
-| 3 | Điều phối Airflow (`LocalExecutor`, DAG `bigdata_ops_pipeline`, retry, audit) | ⬜ |
+| 2 | Xử lý phân tán Spark (Parquet Snappy + JDBC Postgres) + Catalog Hive (`bigdata.*`) | ✅ Đã verify 02/12/2026 |
+| 3 | Điều phối Airflow (`LocalExecutor`, DAG `bigdata_ops_pipeline`, retry, audit) | ⬜ Tiếp theo |
 | 4 | Kiểm thử vận hành (`down -v`, fault-tolerance), benchmark & hồ sơ kiến trúc | ⬜ |
 
 Sau Phase 1–2, để chạy hệ thống với dữ liệu workload thật, quy trình sẽ là:

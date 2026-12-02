@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Lệnh tắt quản lý môi trường BigLearning trên Windows.
 
@@ -10,7 +10,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "beeline", "stats")]
+    [ValidateSet("up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "beeline", "stats")]
     [string]$Action = "up",
 
     # Tên service khi dùng action "logs" (vd: namenode, nifi, airflow)
@@ -127,6 +127,17 @@ try {
         }
         "verify" {
             python scripts\verify_storage.py
+        }
+        "init-hive" {
+            Get-Content "hive\init\01_databases.sql" -Raw | docker compose exec -T hive-server beeline -u jdbc:hive2://localhost:10000 -f /dev/stdin
+        }
+        "run-spark" {
+            $sparkBase = @("compose", "exec", "-T", "spark-master", "/opt/spark/bin/spark-submit", "--properties-file", "/opt/spark-apps/conf/spark-defaults.conf", "--jars", "/opt/spark-apps/jars/postgresql-42.7.14.jar")
+            foreach ($job in @("ingest_to_parquet.py", "sync_postgres_to_hive.py", "distributed_summary.py")) {
+                Write-Host "=== Running $job ===" -ForegroundColor Cyan
+                & docker @sparkBase "/opt/spark-apps/jobs/$job"
+                if ($LASTEXITCODE -ne 0) { throw "Spark job $job thất bại" }
+            }
         }
         "beeline" {
             docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000

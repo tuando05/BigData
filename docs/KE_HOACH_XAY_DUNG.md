@@ -4,7 +4,7 @@
 > Ngày lập: 23/11/2026 · Cập nhật định hướng: 30/11/2026
 > Phạm vi: **Tập trung sử dụng các công cụ và môi trường Big Data** (`Docker Compose`, `HDFS`, `Apache NiFi`, `PostgreSQL`, `Apache Spark`, `Apache Hive`, `Apache Airflow`) để triển khai lưu trữ, xử lý phân tán, điều phối, giám sát và vận hành hệ thống — **không đi sâu vào phân tích nghiệp vụ hay BI Dashboard**.
 >
-> **Trạng thái hiện tại:** Phase 0 (23/11/2026) và Phase 1 (02/12/2026) đã hoàn thành & verify (10/10 container Up, 27/27 file 3.45 GiB lên HDFS `/raw/clickstream`, `549,507` dòng `orders_raw`, template NiFi bền vững khi recreate). Chi tiết Phase 0: [`README.md`](../README.md) mục 9. Phase tiếp theo: **Phase 2 — Spark & Hive**.
+> **Trạng thái hiện tại:** Phase 0 (23/11/2026), Phase 1 & Phase 2 (02/12/2026) đã hoàn thành & verify (Parquet nén `3.4 G` → `796.1 M`, Hive `bigdata.*` + Postgres `pipeline_summary` khớp `26,560,620` events). Phase tiếp theo: **Phase 3 — Airflow LocalExecutor & DAG**.
 
 ---
 
@@ -184,11 +184,11 @@ Việc cần làm:
 4. `distributed_summary.py`: Tính thống kê kỹ thuật theo `(event_date, event_type)` (số bản ghi, tổng giá trị) để kiểm chứng Spark Shuffle/Aggregation trên cluster, ghi `/warehouse/daily_summary` (`bigdata.daily_summary`) và đồng bộ ra bảng `pipeline_summary` trong PostgreSQL.
 5. Kiểm tra bằng `beeline -u jdbc:hive2://localhost:10000` (`SHOW TABLES IN bigdata;`, `SELECT count(*) ...`) và theo dõi Stage/Executor trên Spark Master UI (`http://localhost:8081`).
 
-**Nghiệm thu Phase 2:**
-- [ ] Cả 3 job chạy thành công qua `spark-submit` trên full workload 3.45 GB, không OOM.
-- [ ] Chạy lại job lần 2 cho kết quả số dòng giống hệt lần 1 (idempotent).
-- [ ] HiveServer2 (`beeline`) truy vấn được cả 3 bảng `bigdata.clickstream_events`, `bigdata.orders`, `bigdata.daily_summary`.
-- [ ] Số dòng bảng `pipeline_summary` trong PostgreSQL khớp với `bigdata.daily_summary` trong Hive.
+**Nghiệm thu Phase 2 (✅ Đã verify 02/12/2026):**
+- [x] Cả 3 job chạy thành công qua `spark-submit` trên full workload 3.45 GB, không OOM (`ingest_to_parquet` `181.27s`, `sync_postgres_to_hive` `21.17s`, `distributed_summary` `26.41s`).
+- [x] Chạy lại job lần 2 cho kết quả số dòng giống hệt lần 1 (idempotent).
+- [x] HiveServer2 (`beeline`) truy vấn được cả 3 bảng `bigdata.clickstream_events` (`26,011,113`), `bigdata.orders` (`549,507`), `bigdata.daily_summary` (`93` dòng) — đã bật `spark.sql.parquet.writeLegacyFormat=true` cho `DECIMAL`.
+- [x] Số dòng bảng `pipeline_summary` trong PostgreSQL khớp 100% với `bigdata.daily_summary` trong Hive (`93` dòng / `26,560,620` events / `9,372,123,469.40`).
 
 ---
 

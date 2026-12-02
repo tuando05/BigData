@@ -97,8 +97,8 @@ docker compose logs --tail=100 hive-metastore
 ```
 - Nếu `hive-metastore-postgresql` chưa sẵn sàng: `docker compose restart hive-metastore`.
 - Nếu schema cũ: `docker compose down -v` (xóa volume metastore) rồi dựng lại.
-- Lưu ý tương thích Spark 3.5.3 ↔ Hive 2.3.2: nếu Spark báo lỗi metastore,
-  xem phương án nâng `apache/hive:3.1.3` ở mục 6 kế hoạch.
+- Lưu ý tương thích Spark 3.5.3 ↔ Hive 2.3.2: nếu gặp `ParquetDecodingException` khi Hive đọc cột `DECIMAL` do Spark ghi,
+  bắt buộc bật `spark.sql.parquet.writeLegacyFormat=true` (cùng `spark.sql.parquet.outputTimestampType=INT96`) trong `spark-defaults.conf` và `common.py`.
 
 ### 4.6. NiFi không thấy HDFS
 - Kiểm tra mount bên trong container:
