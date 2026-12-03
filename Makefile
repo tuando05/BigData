@@ -3,7 +3,7 @@ COMPOSE := docker compose
 POSTGRES_USER ?= admin
 POSTGRES_DB ?= ecommerce
 
-.PHONY: help up down reset ps logs health config hdfs psql spark-version init-hdfs init-pg setup-nifi verify init-hive run-spark trigger-dag beeline stats
+.PHONY: help up down reset ps logs health config hdfs psql spark-version init-hdfs init-pg setup-nifi verify init-hive run-spark trigger-dag benchmark beeline stats
 
 help:
 	@echo "up            - khoi dong toan bo he thong"
@@ -23,6 +23,7 @@ help:
 	@echo "init-hive     - khoi tao database bigdata trong Hive"
 	@echo "run-spark     - chay 3 Spark job Phase 2"
 	@echo "trigger-dag   - unpause va trigger Airflow DAG bigdata_ops_pipeline"
+	@echo "benchmark     - do benchmark HDFS, docker stats va Spark 1 vs 2 workers"
 	@echo "beeline       - mo HiveServer2 CLI"
 	@echo "stats         - xem RAM/CPU cac container"
 
@@ -82,6 +83,9 @@ run-spark:
 trigger-dag:
 	$(COMPOSE) exec -T airflow airflow dags unpause bigdata_ops_pipeline
 	$(COMPOSE) exec -T airflow airflow dags trigger bigdata_ops_pipeline
+
+benchmark:
+	python scripts/run_benchmark.py
 
 beeline:
 	$(COMPOSE) exec hive-server beeline -u jdbc:hive2://localhost:10000

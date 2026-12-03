@@ -27,3 +27,4 @@ Thumbs.db
 *.log
 !data/logs/.gitkeep
 /tmp/
+backups/

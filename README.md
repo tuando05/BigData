@@ -18,7 +18,7 @@ Dự án triển khai hệ thống Big Data end-to-end trên Docker Compose, t�
 | 1 | Lưu trữ phân tán HDFS + schema Postgres + flow NiFi + đối soát (`verify_storage.py`) | ✅ Hoàn thành & đã verify 02/12/2026 |
 | 2 | Xử lý phân tán Spark (Parquet Snappy + JDBC Postgres) + Catalog Hive (`bigdata.*`) | ✅ Hoàn thành & đã verify 02/12/2026 |
 | 3 | Điều phối vận hành Airflow (`LocalExecutor`, DAG `bigdata_ops_pipeline`, retry, audit) | ✅ Hoàn thành & đã verify 02/12/2026 |
-| 4 | Kiểm thử vận hành (`down -v`, fault-tolerance), benchmark (CSV vs Parquet, scale worker) & hồ sơ kiến trúc | ⬜ Tiếp theo |
+| 4 | Kiểm thử vận hành (`down -v`, fault-tolerance), benchmark (CSV vs Parquet, scale worker) & hồ sơ kiến trúc | ✅ Hoàn thành & đã verify 03/12/2026 |
 
 ---
 
@@ -132,6 +132,9 @@ BigLearning/
 │   ├── KE_HOACH_XAY_DUNG.md
 │   ├── PHAN_CHIA_CONG_VIEC.md
 │   ├── architecture.md
+│   ├── architecture.drawio # sơ đồ kiến trúc 5 tầng (Phase 4)
+│   ├── benchmark.md        # số liệu đo hiệu năng & kiểm thử (Phase 4)
+│   ├── DEMO_SCRIPT.md      # kịch bản demo 5 Web UI (Phase 4)
 │   ├── runbook.md
 │   └── data_dictionary.md
 └── data/                   # KHÔNG commit dữ liệu lớn

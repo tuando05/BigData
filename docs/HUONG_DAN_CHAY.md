@@ -436,7 +436,7 @@ docker stats
 | 1 | Lưu trữ phân tán HDFS + schema Postgres + flow NiFi + đối soát (`verify_storage.py`) | ✅ Đã verify 02/12/2026 |
 | 2 | Xử lý phân tán Spark (Parquet Snappy + JDBC Postgres) + Catalog Hive (`bigdata.*`) | ✅ Đã verify 02/12/2026 |
 | 3 | Điều phối Airflow (`LocalExecutor`, DAG `bigdata_ops_pipeline`, retry, audit) | ✅ Đã verify 02/12/2026 |
-| 4 | Kiểm thử vận hành (`down -v`, fault-tolerance), benchmark & hồ sơ kiến trúc | ⬜ Tiếp theo |
+| 4 | Kiểm thử vận hành (`down -v`, fault-tolerance), benchmark & hồ sơ kiến trúc | ✅ Đã verify 03/12/2026 |
 
 Sau Phase 1–2, để chạy hệ thống với dữ liệu workload thật, quy trình sẽ là:
 
@@ -463,6 +463,9 @@ docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000 -e "show
 | [`docs/KE_HOACH_XAY_DUNG.md`](KE_HOACH_XAY_DUNG.md) | Kế hoạch triển khai & vận hành (Phase 0–4) |
 | [`docs/PHAN_CHIA_CONG_VIEC.md`](PHAN_CHIA_CONG_VIEC.md) | Phân công 5 thành viên theo 5 mảng công việc chính |
 | [`docs/architecture.md`](architecture.md) | Kiến trúc công cụ, luồng vận hành, nguyên tắc thiết kế |
+| [`docs/architecture.drawio`](architecture.drawio) | Sơ đồ kiến trúc 5 tầng (mở bằng draw.io / diagrams.net) |
+| [`docs/benchmark.md`](benchmark.md) | Số liệu benchmark lưu trữ, thời gian chạy và scale worker |
+| [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md) | Kịch bản demo trực tiếp 5 Web UI cho 5 thành viên |
 | [`docs/runbook.md`](runbook.md) | Vận hành, sự cố nâng cao, backup |
 | [`docs/data_dictionary.md`](data_dictionary.md) | Đặc tả workload kiểm tải & cấu trúc lưu trữ kỹ thuật |
 

@@ -4,7 +4,7 @@
 > Ngày lập: 23/11/2026 · Cập nhật định hướng: 30/11/2026
 > Phạm vi: **Tập trung sử dụng các công cụ và môi trường Big Data** (`Docker Compose`, `HDFS`, `Apache NiFi`, `PostgreSQL`, `Apache Spark`, `Apache Hive`, `Apache Airflow`) để triển khai lưu trữ, xử lý phân tán, điều phối, giám sát và vận hành hệ thống — **không đi sâu vào phân tích nghiệp vụ hay BI Dashboard**.
 >
-> **Trạng thái hiện tại:** Phase 0 (23/11/2026) và Phase 1–3 (02/12/2026) đã hoàn thành & verify (Airflow `LocalExecutor` chạy xanh toàn trình 6 task trong `5m 10s`, test `simulate_failure` retry `try_number=3` + ghi `FAILED` audit). Phase tiếp theo: **Phase 4 — Kiểm thử vận hành, Benchmark & Hồ sơ kiến trúc**.
+> **Trạng thái hiện tại (03/12/2026):** Toàn bộ **Phase 0 → Phase 4** đã hoàn thành & verify trên cụm thật (bao gồm Clean Rebuild từ `docker compose down -v` trong `14m 42s`, benchmark 1 vs 2 Spark workers, backup volume và hồ sơ kiến trúc/demo). Chi tiết benchmark: [`docs/benchmark.md`](benchmark.md).
 
 ---
 
@@ -286,14 +286,14 @@ BigLearning/
 
 ---
 
-## 5. TIÊU CHÍ NGHIỆM THU TOÀN DỰ ÁN
+## 5. TIÊU CHÍ NGHIỆM THU TOÀN DỰ ÁN (✅ Đã hoàn thành 03/12/2026)
 
-- [ ] Dựng lại từ `docker compose down -v` trên máy trắng (chỉ cần Docker) → 100% service `healthy`, pipeline hoàn tất trong `< 45 phút`.
-- [ ] Apache NiFi ingest đủ 27 file (~3.45 GB) lên HDFS `/raw/clickstream`, không tràn heap, có template tái lập được.
-- [ ] Spark chuyển đổi dữ liệu sang Parquet nén Snappy phân vùng trên HDFS, đồng bộ JDBC 2 chiều với PostgreSQL và đăng ký bảng Hive truy vấn được qua `beeline`.
-- [ ] Airflow (`LocalExecutor`) điều phối toàn trình DAG `bigdata_ops_pipeline`, có retry, idempotent và ghi nhật ký vào `pipeline_audit`.
-- [ ] Có kết quả đo hiệu năng (`docs/benchmark.md`: CSV vs Parquet, 1 vs 2 Spark workers, `docker stats`) và minh chứng kiểm thử chịu lỗi.
-- [ ] Đầy đủ sơ đồ kiến trúc (`docs/architecture.png`), `README.md`, `docs/runbook.md` và kịch bản demo vận hành 5 Web UI.
+- [x] Dựng lại từ `docker compose down -v` trên máy trắng (chỉ cần Docker) → 100% service `healthy`, pipeline hoàn tất trong `14 phút 42 giây` (`< 45 phút`).
+- [x] Apache NiFi ingest đủ 27 file (`3.45 GiB`) lên HDFS `/raw/clickstream`, không tràn heap, có template tái lập được (`nifi/templates/ecommerce_ingest.xml`).
+- [x] Spark chuyển đổi dữ liệu sang Parquet nén Snappy phân vùng trên HDFS (`3.4 G` → `797.1 M`, `31` blocks), đồng bộ JDBC 2 chiều với PostgreSQL và đăng ký bảng Hive truy vấn được qua `beeline`.
+- [x] Airflow (`LocalExecutor`) điều phối toàn trình DAG `bigdata_ops_pipeline`, có retry (`try_number=3`), idempotent và ghi nhật ký vào `pipeline_audit`.
+- [x] Có kết quả đo hiệu năng (`docs/benchmark.md`: CSV vs Parquet, 1 vs 2 Spark workers `+18.3%` cho job nặng, `docker stats`) và minh chứng kiểm thử chịu lỗi / backup volume.
+- [x] Đầy đủ sơ đồ kiến trúc (`docs/architecture.drawio`), `README.md`, `docs/runbook.md` và kịch bản demo vận hành 5 Web UI (`docs/DEMO_SCRIPT.md`).
 
 ---
 

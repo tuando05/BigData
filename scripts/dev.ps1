@@ -10,7 +10,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "trigger-dag", "beeline", "stats")]
+    [ValidateSet("up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "trigger-dag", "backup", "benchmark", "beeline", "stats")]
     [string]$Action = "up",
 
     # Tên service khi dùng action "logs" (vd: namenode, nifi, airflow)
@@ -142,6 +142,12 @@ try {
         "trigger-dag" {
             docker compose exec -T airflow airflow dags unpause bigdata_ops_pipeline
             docker compose exec -T airflow airflow dags trigger bigdata_ops_pipeline
+        }
+        "backup" {
+            .\scripts\backup_volumes.ps1 -Action backup
+        }
+        "benchmark" {
+            python scripts\run_benchmark.py
         }
         "beeline" {
             docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000
