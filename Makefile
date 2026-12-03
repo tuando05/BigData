@@ -3,7 +3,7 @@ COMPOSE := docker compose
 POSTGRES_USER ?= admin
 POSTGRES_DB ?= ecommerce
 
-.PHONY: help up down reset ps logs health config hdfs psql spark-version init-hdfs init-pg setup-nifi verify init-hive run-spark beeline stats
+.PHONY: help up down reset ps logs health config hdfs psql spark-version init-hdfs init-pg setup-nifi verify init-hive run-spark trigger-dag beeline stats
 
 help:
 	@echo "up            - khoi dong toan bo he thong"
@@ -22,6 +22,7 @@ help:
 	@echo "verify        - doi soat du lieu HDFS & Postgres Phase 1"
 	@echo "init-hive     - khoi tao database bigdata trong Hive"
 	@echo "run-spark     - chay 3 Spark job Phase 2"
+	@echo "trigger-dag   - unpause va trigger Airflow DAG bigdata_ops_pipeline"
 	@echo "beeline       - mo HiveServer2 CLI"
 	@echo "stats         - xem RAM/CPU cac container"
 
@@ -77,6 +78,10 @@ run-spark:
 	$(COMPOSE) exec -T spark-master /opt/spark/bin/spark-submit --properties-file /opt/spark-apps/conf/spark-defaults.conf --jars /opt/spark-apps/jars/postgresql-42.7.14.jar /opt/spark-apps/jobs/ingest_to_parquet.py
 	$(COMPOSE) exec -T spark-master /opt/spark/bin/spark-submit --properties-file /opt/spark-apps/conf/spark-defaults.conf --jars /opt/spark-apps/jars/postgresql-42.7.14.jar /opt/spark-apps/jobs/sync_postgres_to_hive.py
 	$(COMPOSE) exec -T spark-master /opt/spark/bin/spark-submit --properties-file /opt/spark-apps/conf/spark-defaults.conf --jars /opt/spark-apps/jars/postgresql-42.7.14.jar /opt/spark-apps/jobs/distributed_summary.py
+
+trigger-dag:
+	$(COMPOSE) exec -T airflow airflow dags unpause bigdata_ops_pipeline
+	$(COMPOSE) exec -T airflow airflow dags trigger bigdata_ops_pipeline
 
 beeline:
 	$(COMPOSE) exec hive-server beeline -u jdbc:hive2://localhost:10000

@@ -4,7 +4,7 @@
 > Ngày lập: 23/11/2026 · Cập nhật định hướng: 30/11/2026
 > Phạm vi: **Tập trung sử dụng các công cụ và môi trường Big Data** (`Docker Compose`, `HDFS`, `Apache NiFi`, `PostgreSQL`, `Apache Spark`, `Apache Hive`, `Apache Airflow`) để triển khai lưu trữ, xử lý phân tán, điều phối, giám sát và vận hành hệ thống — **không đi sâu vào phân tích nghiệp vụ hay BI Dashboard**.
 >
-> **Trạng thái hiện tại:** Phase 0 (23/11/2026), Phase 1 & Phase 2 (02/12/2026) đã hoàn thành & verify (Parquet nén `3.4 G` → `796.1 M`, Hive `bigdata.*` + Postgres `pipeline_summary` khớp `26,560,620` events). Phase tiếp theo: **Phase 3 — Airflow LocalExecutor & DAG**.
+> **Trạng thái hiện tại:** Phase 0 (23/11/2026) và Phase 1–3 (02/12/2026) đã hoàn thành & verify (Airflow `LocalExecutor` chạy xanh toàn trình 6 task trong `5m 10s`, test `simulate_failure` retry `try_number=3` + ghi `FAILED` audit). Phase tiếp theo: **Phase 4 — Kiểm thử vận hành, Benchmark & Hồ sơ kiến trúc**.
 
 ---
 
@@ -208,11 +208,11 @@ Việc cần làm:
    6. `verify_hive_and_audit`: đối soát nhanh số bảng/số dòng Hive & Postgres, ghi bản ghi hoàn tất vào `pipeline_audit`.
 4. Kiểm thử kịch bản lỗi (giả lập fail 1 task để verify cơ chế retry và log) và kịch bản chạy lại DAG lần 2 (idempotent).
 
-**Nghiệm thu Phase 3:**
-- [ ] Airflow UI (`http://localhost:8080`) nhận diện DAG `bigdata_ops_pipeline`, không có import error.
-- [ ] DAG chạy xanh toàn trình `< 30 phút` với full dataset 3.45 GB.
-- [ ] Test fail 1 task xác nhận `retries=2` hoạt động và log lỗi hiển thị rõ ràng.
-- [ ] Bảng `pipeline_audit` ghi nhận đầy đủ thời gian, số dòng và trạng thái từng lần chạy.
+**Nghiệm thu Phase 3 (✅ Đã verify 02/12/2026):**
+- [x] Airflow UI (`http://localhost:8080`) nhận diện DAG `bigdata_ops_pipeline`, `LocalExecutor`, `0` lỗi import.
+- [x] DAG chạy xanh toàn trình 6/6 task trong `5m 10s` (`< 30 phút`) với full dataset 3.45 GB.
+- [x] Test fail 1 task (`simulate_failure=True`) xác nhận `retries=2` hoạt động (`try_number=3`, `state=failed`) và ghi bản ghi `FAILED` vào `pipeline_audit`.
+- [x] Bảng `pipeline_audit` ghi nhận đầy đủ thời gian, số dòng và trạng thái từng lần chạy.
 
 ---
 

@@ -256,20 +256,35 @@ services:
       - bigdata-net
 
   # ================= 4. ĐIỀU PHỐI (AIRFLOW) =================
-  # Lưu ý: Phase 0 vẫn dùng SequentialExecutor + standalone để giữ thay đổi nhỏ.
-  # Phase 3 sẽ chuyển sang LocalExecutor + metadata DB riêng và thêm Docker CLI/provider gọi spark-submit.
+  # Phase 3: LocalExecutor + PostgreSQL metadata DB riêng + Docker SDK gọi spark-submit qua docker.sock
   airflow:
-    image: apache/airflow:2.9.3-python3.11
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile
+    image: biglearning-airflow:2.9.3
     container_name: airflow
     restart: unless-stopped
-    command: standalone
+    command:
+      - bash
+      - -c
+      - |
+        airflow db migrate
+        airflow users create --username "$${_AIRFLOW_WWW_USER_USERNAME:-admin}" --password "$${_AIRFLOW_WWW_USER_PASSWORD:-admin}" --firstname Admin --lastname User --role Admin --email admin@biglearning.local || true
+        airflow scheduler &
+        exec airflow webserver
     ports:
       - "${AIRFLOW_PORT:-8080}:8080"
     environment:
-      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-adminpassword}@postgres-db:5432/${AIRFLOW_DB:-airflow}
       _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_USERNAME:-admin}
       _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD:-admin}
+      POSTGRES_HOST: postgres-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-ecommerce}
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-adminpassword}
     volumes:
       - ./dags:/opt/airflow/dags
       - ./scripts:/opt/airflow/scripts

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Lệnh tắt quản lý môi trường BigLearning trên Windows.
 
@@ -10,7 +10,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "beeline", "stats")]
+    [ValidateSet("up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "trigger-dag", "beeline", "stats")]
     [string]$Action = "up",
 
     # Tên service khi dùng action "logs" (vd: namenode, nifi, airflow)
@@ -138,6 +138,10 @@ try {
                 & docker @sparkBase "/opt/spark-apps/jobs/$job"
                 if ($LASTEXITCODE -ne 0) { throw "Spark job $job thất bại" }
             }
+        }
+        "trigger-dag" {
+            docker compose exec -T airflow airflow dags unpause bigdata_ops_pipeline
+            docker compose exec -T airflow airflow dags trigger bigdata_ops_pipeline
         }
         "beeline" {
             docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000
