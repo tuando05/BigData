@@ -147,10 +147,10 @@ docker compose logs --tail=100 hive-metastore
   `docker compose exec spark-master ls -l /opt/spark-apps/jars/postgresql-42.7.14.jar`
 - Nếu chưa có, copy `data/postgresql-42.7.14.jar` sang `spark/jars/postgresql-42.7.14.jar` và truyền `--jars /opt/spark-apps/jars/postgresql-42.7.14.jar` khi chạy `spark-submit`.
 
-### 4.14. Airflow không gọi được `docker exec` qua `/var/run/docker.sock`
-- Nguyên nhân: image Airflow mặc định chưa cài `docker` CLI hoặc user `airflow` (UID 50000) thiếu quyền truy cập socket `/var/run/docker.sock`.
-- Kiểm tra trong `airflow/Dockerfile` đã cài `docker-ce-cli` (hoặc dùng `apache-airflow-providers-docker`) và cấp quyền/group socket phù hợp.
-- Kiểm tra nhanh từ container Airflow: `docker compose exec airflow docker ps`.
+### 4.14. Airflow không gọi được container qua `/var/run/docker.sock`
+- Nguyên nhân: thiếu thư viện `docker` trong image Airflow hoặc user `airflow` (UID 50000) thiếu quyền truy cập socket `/var/run/docker.sock`.
+- Dự án đã đóng gói `docker>=7.0.0,<8.0.0` trong `airflow/Dockerfile` (Python Docker SDK) dùng socket `/var/run/docker.sock` với `gid=0(root)`.
+- Kiểm tra nhanh từ container Airflow: `docker compose exec -T airflow python -c "import docker; print(len(docker.from_env().containers.list()))"`.
 
 ## 5. Sao lưu / khôi phục
 
@@ -159,14 +159,13 @@ docker compose logs --tail=100 hive-metastore
 | HDFS | volume `biglearning_hadoop_namenode`, `..._datanode` |
 | PostgreSQL | volume `biglearning_postgres_data` |
 | Hive metastore schema | volume `biglearning_hive_metastore_data` |
-| NiFi flow | volume `biglearning_nifi_conf` (flow.xml.gz) + template export |
+| NiFi flow | volume `biglearning_nifi_conf` (`flow.json.gz`) + template `nifi/templates/ecommerce_ingest.xml` |
 | Airflow log | volume `biglearning_airflow_logs` |
 
-Export flow NiFi: UI → `Operate` → `Templates` / hoặc tải `flow.json.gz` từ
-`/opt/nifi/nifi-current/conf/flow.json.gz` (NiFi 1.25 dùng `flow.json.gz`).
-
-Sao lưu nhanh:
+Sao lưu / khôi phục nhanh 3 volume cốt lõi (`postgres_data`, `hive_metastore_data`, `nifi_conf`) vào `./backups/`:
 
 ```powershell
-docker run --rm -v biglearning_postgres_data:/data -v ${PWD}:/backup alpine tar czf /backup/pg_backup.tgz -C /data .
+.\scripts\dev.ps1 backup
+# hoặc chỉ định đường dẫn khôi phục:
+.\scripts\backup_volumes.ps1 -Action restore -BackupDir backups\<timestamp>
 ```

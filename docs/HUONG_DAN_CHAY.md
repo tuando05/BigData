@@ -1,8 +1,7 @@
 # HƯỚNG DẪN CHẠY DỰ ÁN BIGLEARNING
 
 > Dành cho người clone project về máy và muốn chạy lại từ đầu.
-> Trạng thái hiện tại: **Phase 0 đã hoàn thành và verify** — hạ tầng chạy được,
-> Spark ghi/đọc HDFS và Hive Metastore OK. Các Phase 1–4 sẽ triển khai lưu trữ, xử lý phân tán, điều phối và kiểm thử vận hành.
+> Trạng thái hiện tại: **Đã hoàn thành & verify toàn bộ Phase 0–4 (03/12/2026)** — hỗ trợ dựng lại sạch từ `docker compose down -v` đến chạy xong toàn trình pipeline trong ~15 phút.
 
 ---
 
@@ -244,7 +243,18 @@ Mở http://localhost:8080/health — kỳ vọng `{"metadatabase":{"status":"he
 
 ```powershell
 .\scripts\dev.ps1 up                  # bật hệ thống
-.\scripts\dev.ps1 health              # xem trạng thái
+.\scripts\dev.ps1 health              # xem trạng thái container
+.\scripts\dev.ps1 init-hdfs           # tạo thư mục /raw, /warehouse trên HDFS
+.\scripts\dev.ps1 init-pg             # tạo schema & nạp orders.csv vào orders_raw
+.\scripts\dev.ps1 setup-nifi          # dựng flow NiFi, export template & ingest
+.\scripts\dev.ps1 verify              # đối soát 27 file HDFS & orders_raw
+.\scripts\dev.ps1 init-hive           # tạo database bigdata trên Hive
+.\scripts\dev.ps1 run-spark           # chạy thủ công 3 job Spark Phase 2
+.\scripts\dev.ps1 trigger-dag         # unpause & chạy Airflow DAG E2E
+.\scripts\dev.ps1 backup              # sao lưu named volumes ra ./backups/
+.\scripts\dev.ps1 benchmark           # đo HDFS, docker stats & Spark 1 vs 2 workers
+.\scripts\dev.ps1 beeline             # mở HiveServer2 CLI
+.\scripts\dev.ps1 stats               # xem RAM/CPU các container
 .\scripts\dev.ps1 logs                # log tất cả
 .\scripts\dev.ps1 logs nifi           # log 1 service
 .\scripts\dev.ps1 hdfs                # liệt kê HDFS root
@@ -381,12 +391,13 @@ docker compose exec spark-master cat /opt/spark/hadoop-conf/core-site.xml
 
 Phải có `hdfs://namenode:9000`.
 
-### 8.8. Airflow không thấy DAG
+### 8.8. Airflow không thấy DAG hoặc báo lỗi import
 
-Hiện tại `dags/` chưa có DAG (Phase 3 mới thêm). Khi có DAG:
+DAG chính nằm tại [`dags/bigdata_ops_pipeline.py`](../dags/bigdata_ops_pipeline.py). Kiểm tra nhanh:
 
 ```powershell
-docker compose exec airflow airflow dags list
+docker compose exec -T airflow airflow dags list
+docker compose exec -T airflow airflow dags list-import-errors
 docker compose logs --tail=100 airflow | findstr ERROR
 ```
 
@@ -428,7 +439,7 @@ docker stats
 
 ---
 
-## 10. Trạng thái dự án và bước tiếp theo
+## 10. Trạng thái dự án & Quy trình chạy trọn gói
 
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
@@ -438,18 +449,27 @@ docker stats
 | 3 | Điều phối Airflow (`LocalExecutor`, DAG `bigdata_ops_pipeline`, retry, audit) | ✅ Đã verify 02/12/2026 |
 | 4 | Kiểm thử vận hành (`down -v`, fault-tolerance), benchmark & hồ sơ kiến trúc | ✅ Đã verify 03/12/2026 |
 
-Sau Phase 1–2, để chạy hệ thống với dữ liệu workload thật, quy trình sẽ là:
+Quy trình chạy trọn gói từ đầu bằng `.\scripts\dev.ps1`:
 
 ```powershell
-# 1. Khởi động hạ tầng
-docker compose up -d
+# 1. Khởi động hạ tầng và chờ 9/9 service healthy
+.\scripts\dev.ps1 up
 
-# 2. Chạy flow NiFi (import template trong nifi/templates/)
-#    hoặc kích hoạt DAG Airflow khi Phase 3 hoàn thành
-# 3. Kiểm tra dữ liệu trên HDFS
+# 2. Khởi tạo HDFS + kiểm tra orders_raw + dựng & chạy flow NiFi
+.\scripts\dev.ps1 init-hdfs
+.\scripts\dev.ps1 init-pg
+.\scripts\dev.ps1 setup-nifi
+
+# 3. Chờ NiFi đẩy đủ 27/27 file lên HDFS (Queued=0), sau đó đối soát
+python scripts/setup_nifi_flow.py --status
+.\scripts\dev.ps1 verify
+
+# 4. Khởi tạo database bigdata trên Hive và kích hoạt Airflow DAG end-to-end
+.\scripts\dev.ps1 init-hive
+.\scripts\dev.ps1 trigger-dag
+
+# 5. Kiểm tra kết quả trên HDFS & HiveServer2
 docker compose exec namenode hdfs dfs -ls -R /raw /warehouse
-
-# 4. Truy vấn bảng Hive qua HiveServer2
 docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000 -e "show databases; show tables in bigdata;"
 ```
 
@@ -459,11 +479,12 @@ docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000 -e "show
 
 | File | Nội dung |
 |---|---|
-| [`README.md`](../README.md) | Tổng quan, quickstart, kết quả verify |
+| [`README.md`](../README.md) | Tổng quan, quickstart, kết quả kiểm chứng toàn dự án |
 | [`docs/KE_HOACH_XAY_DUNG.md`](KE_HOACH_XAY_DUNG.md) | Kế hoạch triển khai & vận hành (Phase 0–4) |
 | [`docs/PHAN_CHIA_CONG_VIEC.md`](PHAN_CHIA_CONG_VIEC.md) | Phân công 5 thành viên theo 5 mảng công việc chính |
 | [`docs/architecture.md`](architecture.md) | Kiến trúc công cụ, luồng vận hành, nguyên tắc thiết kế |
 | [`docs/architecture.drawio`](architecture.drawio) | Sơ đồ kiến trúc 5 tầng (mở bằng draw.io / diagrams.net) |
+| [`docs/architecture.png`](architecture.png) | Ảnh sơ đồ kiến trúc 5 tầng |
 | [`docs/benchmark.md`](benchmark.md) | Số liệu benchmark lưu trữ, thời gian chạy và scale worker |
 | [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md) | Kịch bản demo trực tiếp 5 Web UI cho 5 thành viên |
 | [`docs/runbook.md`](runbook.md) | Vận hành, sự cố nâng cao, backup |

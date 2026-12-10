@@ -10,7 +10,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "trigger-dag", "backup", "benchmark", "beeline", "stats")]
+    [ValidateSet("help", "up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "trigger-dag", "backup", "benchmark", "beeline", "stats")]
     [string]$Action = "up",
 
     # Tên service khi dùng action "logs" (vd: namenode, nifi, airflow)
@@ -48,6 +48,13 @@ try {
     }
 
     switch ($Action) {
+        "help" {
+            Write-Host "Cac lenh ho tro trong .\scripts\dev.ps1 <action>:" -ForegroundColor Cyan
+            Write-Host "  up | down | reset | ps | health | logs [service] | config | urls"
+            Write-Host "  init-hdfs | init-pg | setup-nifi | verify"
+            Write-Host "  init-hive | run-spark | trigger-dag | beeline"
+            Write-Host "  backup | benchmark | stats | hdfs | psql | spark"
+        }
         "up" {
             docker compose up -d
             if ($LASTEXITCODE -ne 0) { throw "docker compose up thất bại" }

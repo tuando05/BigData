@@ -24,24 +24,9 @@ Dự án triển khai hệ thống Big Data end-to-end trên Docker Compose, t�
 
 ## 2. Kiến trúc tóm tắt (5 tầng công cụ & vận hành)
 
-```
-Workload kiểm tải (clickstream_*.log ~3.45 GB + orders.csv ~80 MB)
-        │
-        ├── Apache NiFi 1.25.0 ──► HDFS /raw/clickstream
-        └── PostgreSQL 15      ──► orders_raw / pipeline_audit / pipeline_summary
-                                          │
-                            HDFS (namenode:9000 + datanode)
-                                          │
-                      Apache Spark 3.5.3 (master + worker x N)
-                  Parquet (Snappy, partition) + đồng bộ JDBC 2 chiều
-                                          │
-                        ┌─────────────────┴─────────────────┐
-                Hive Metastore (9083)                PostgreSQL (pipeline_summary)
-                HiveServer2 (10000 / beeline)
-        Điều phối & phục hồi lỗi: Apache Airflow 2.9.3 (LocalExecutor)
-```
+![Kiến trúc hệ thống BigLearning](docs/architecture.png)
 
-Chi tiết kiến trúc & nguyên tắc vận hành: [`docs/architecture.md`](docs/architecture.md).
+Chi tiết kiến trúc & nguyên tắc vận hành: [`docs/architecture.md`](docs/architecture.md) · Sơ đồ nguồn: [`docs/architecture.drawio`](docs/architecture.drawio).
 
 ---
 
@@ -76,13 +61,20 @@ docker compose ps
 docker compose logs -f namenode
 ```
 
-Hoặc dùng script tiện ích:
+Hoặc chạy trọn gói bằng `.\scripts\dev.ps1` (Windows PowerShell):
 
 ```powershell
-.\scripts\dev.ps1 up
-.\scripts\dev.ps1 health
-.\scripts\dev.ps1 hdfs
-.\scripts\dev.ps1 psql
+.\scripts\dev.ps1 up           # 1. Bật 10 container & chờ healthy
+.\scripts\dev.ps1 init-hdfs    # 2. Tạo cấu trúc thư mục HDFS (/raw, /warehouse)
+.\scripts\dev.ps1 init-pg      # 3. Tạo schema Postgres & nạp 549,507 dòng orders_raw
+.\scripts\dev.ps1 setup-nifi   # 4. Dựng & chạy flow NiFi đẩy 27 file log lên HDFS
+.\scripts\dev.ps1 verify       # 5. Đối soát HDFS + Postgres & ghi pipeline_audit
+.\scripts\dev.ps1 init-hive    # 6. Khởi tạo database bigdata trên Hive
+.\scripts\dev.ps1 trigger-dag  # 7. Kích hoạt Airflow DAG bigdata_ops_pipeline (E2E)
+
+# Tiện ích Phase 4 (khi cần đo hiệu năng & sao lưu):
+.\scripts\dev.ps1 benchmark    # Đo dung lượng HDFS, docker stats & Spark 1 vs 2 workers
+.\scripts\dev.ps1 backup       # Sao lưu named volumes vào ./backups/
 ```
 
 ---
@@ -111,30 +103,37 @@ BigLearning/
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
+├── .gitattributes
 ├── Makefile
 ├── hadoop.env
 ├── hadoop_conf/            # core-site.xml, hdfs-site.xml dùng chung
 ├── nifi/
-│   └── templates/          # Template flow NiFi (Phase 1)
-├── postgres/init/          # DDL khởi tạo orders_raw, pipeline_audit, pipeline_summary (Phase 1)
-├── hive/init/              # DDL database Hive (Phase 2)
+│   └── templates/          # Template flow NiFi (ecommerce_ingest.xml)
+├── postgres/init/          # DDL khởi tạo orders_raw, pipeline_audit, pipeline_summary & airflow DB
+├── hive/init/              # DDL database bigdata trên Hive
 ├── spark/
-│   ├── conf/               # spark-defaults.conf (Phase 2)
+│   ├── conf/               # spark-defaults.conf
 │   ├── jars/               # postgresql-42.7.14.jar (không commit)
-│   └── jobs/               # smoke_test.py và các Spark job (Phase 2)
-├── airflow/                # Dockerfile, requirements.txt cho LocalExecutor (Phase 3)
-├── dags/                   # Airflow DAG bigdata_ops_pipeline.py (Phase 3)
+│   └── jobs/               # smoke_test.py, common.py & 3 Spark job chính
+├── airflow/                # Dockerfile, requirements.txt cho LocalExecutor
+├── dags/                   # Airflow DAG bigdata_ops_pipeline.py
 ├── scripts/
 │   ├── prepare.py          # tách dữ liệu workload
-│   └── dev.ps1             # lệnh tắt cho Windows
+│   ├── dev.ps1             # lệnh tắt vận hành trên Windows
+│   ├── init_hdfs.sh        # khởi tạo thư mục HDFS
+│   ├── setup_nifi_flow.py  # tự động dựng, export & chạy flow NiFi
+│   ├── verify_storage.py   # đối soát HDFS & PostgreSQL
+│   ├── backup_volumes.ps1  # sao lưu & khôi phục named volumes
+│   └── run_benchmark.py    # benchmark HDFS, docker stats & Spark 1 vs 2 workers
 ├── docs/
 │   ├── HUONG_DAN_CHAY.md   # hướng dẫn chạy từng bước
 │   ├── KE_HOACH_XAY_DUNG.md
 │   ├── PHAN_CHIA_CONG_VIEC.md
 │   ├── architecture.md
-│   ├── architecture.drawio # sơ đồ kiến trúc 5 tầng (Phase 4)
-│   ├── benchmark.md        # số liệu đo hiệu năng & kiểm thử (Phase 4)
-│   ├── DEMO_SCRIPT.md      # kịch bản demo 5 Web UI (Phase 4)
+│   ├── architecture.drawio # sơ đồ kiến trúc 5 tầng (nguồn draw.io)
+│   ├── architecture.png    # ảnh sơ đồ kiến trúc 5 tầng
+│   ├── benchmark.md        # số liệu đo hiệu năng & kiểm thử
+│   ├── DEMO_SCRIPT.md      # kịch bản demo 5 Web UI
 │   ├── runbook.md
 │   └── data_dictionary.md
 └── data/                   # KHÔNG commit dữ liệu lớn
@@ -163,24 +162,14 @@ docker compose down -v                     # XÓA toàn bộ volume (reset sạc
 - `Hive 2.3.2 ↔ Spark 3.5.3`: **đã kiểm chứng tương thích** ngày 23/11/2026 (xem mục 9).
 - Không commit `.env`, `data/*.csv`, `data/logs`, file `*.jar`.
 
-## 9. Kết quả kiểm chứng Phase 0 (23/11/2026)
+## 9. Kết quả kiểm chứng toàn dự án (Phase 0 → Phase 4)
 
-| Hạng mục | Kết quả |
-|---|---|
-| `docker compose config` | ✅ hợp lệ |
-| Trạng thái service | ✅ 10/10 Up, 9/9 service có healthcheck đều `healthy` |
-| HDFS ghi/đọc (`put` + `cat`) | ✅ thành công |
-| Spark standalone cluster | ✅ SparkPi chạy qua `spark://spark-master:7077` |
-| Spark → HDFS → Hive Metastore | ✅ tạo bảng `smoke_db.probe`, đọc lại 2 dòng |
-| HiveServer2 truy vấn bảng do Spark tạo | ✅ `beeline` trả về đúng dữ liệu |
-| Dọn dẹp dữ liệu test | ✅ đã drop database/bảng smoke test |
+| Phase | Hạng mục kiểm chứng | Kết quả thực tế |
+|---|---|---|
+| **Phase 0** (23/11/2026) | Hạ tầng Docker Compose & Smoke test | ✅ `10/10` container Up, `9/9` healthy; sửa `HIVE_SITE_CONF_*`, NiFi `$(hostname)`, `hive_metastore_data`; `Spark → HDFS → HiveServer2` pass |
+| **Phase 1** (02/12/2026) | Lưu trữ HDFS + NiFi + PostgreSQL | ✅ `27/27` file (`3.45 GiB`, `53` blocks, `HEALTHY`) lên `/raw/clickstream`; `549,507` dòng `orders_raw` (idempotent); recreate NiFi không mất flow |
+| **Phase 2** (02/12/2026) | Spark Parquet + Hive + JDBC | ✅ `26,011,113` dòng nén Snappy (`3.4 G` → `797.1 M`, ~`4.4x`), Hive `beeline` (`INT96` + `writeLegacyFormat=true`) & `pipeline_summary` khớp `93` dòng / `26,560,620` events |
+| **Phase 3** (02/12/2026) | Airflow `LocalExecutor` + Fault test | ✅ DAG `bigdata_ops_pipeline` chạy xanh `6/6` task (`5m 10s`); test `simulate_failure` retry `try_number=3` + ghi `FAILED` vào `pipeline_audit` |
+| **Phase 4** (03/12/2026) | Benchmark, Backup & Clean Rebuild | ✅ Scale 2 Spark workers nhanh hơn `+18.3%` với job `3.45 GiB` (`144.31s` → `117.92s`); backup 3 volume; Clean Rebuild từ `down -v` hoàn tất trong **`14 phút 42 giây`** (`< 45 phút`) |
 
-**Lỗi phát hiện thêm trong lúc verify và đã sửa:**
-
-1. Image `bde2020/hive` chỉ đọc biến `HIVE_SITE_CONF_*` để ghi `hive-site.xml`.
-   Dùng `HIVE_CORE_CONF_*` khiến metastore rơi về Derby → đã đổi sang `HIVE_SITE_CONF_*`.
-2. NiFi bind web server vào **hostname container** chứ không phải `localhost`
-   → healthcheck đổi sang `https://$(hostname):8443/...`.
-3. `hive-metastore-postgresql` trước đây dùng anonymous volume → thêm named volume
-   `hive_metastore_data` để giữ schema qua `down/up`.
-4. Spark cần thư mục job → thêm mount `./spark:/opt/spark-apps` cho master và worker.
+Chi tiết số liệu đo đạc xem tại [`docs/benchmark.md`](docs/benchmark.md) và kịch bản trình diễn tại [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
