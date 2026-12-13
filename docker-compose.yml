@@ -1,4 +1,4 @@
-name: biglearning
+name: bigdata
 
 # =====================================================================
 #  KIẾN TRÚC: HDFS (lưu trữ) -> NiFi/Postgres (thu thập) -> Spark + Hive
@@ -261,7 +261,7 @@ services:
     build:
       context: ./airflow
       dockerfile: Dockerfile
-    image: biglearning-airflow:2.9.3
+    image: bigdata-airflow:2.9.3
     container_name: airflow
     restart: unless-stopped
     command:
@@ -269,7 +269,7 @@ services:
       - -c
       - |
         airflow db migrate
-        airflow users create --username "$${_AIRFLOW_WWW_USER_USERNAME:-admin}" --password "$${_AIRFLOW_WWW_USER_PASSWORD:-admin}" --firstname Admin --lastname User --role Admin --email admin@biglearning.local || true
+        airflow users create --username "$${_AIRFLOW_WWW_USER_USERNAME:-admin}" --password "$${_AIRFLOW_WWW_USER_PASSWORD:-admin}" --firstname Admin --lastname User --role Admin --email admin@bigdata.local || true
         airflow scheduler &
         exec airflow webserver
     ports:

@@ -1,4 +1,4 @@
-# HƯỚNG DẪN CHẠY DỰ ÁN BIGLEARNING
+# HƯỚNG DẪN CHẠY DỰ ÁN BIG DATA
 
 > Dành cho người clone project về máy và muốn chạy lại từ đầu.
 > Trạng thái hiện tại: **Đã hoàn thành & verify toàn bộ Phase 0–4 (03/12/2026)** — hỗ trợ dựng lại sạch từ `docker compose down -v` đến chạy xong toàn trình pipeline trong ~15 phút.
@@ -166,7 +166,7 @@ hive-metastore-postgresql    Up ... (healthy)
 hive-metastore               Up ... (healthy)
 hive-server                  Up ... (healthy)
 spark-master                 Up ... (healthy)
-biglearning-spark-worker-1   Up ...            <-- không có healthcheck, chỉ cần Up
+bigdata-spark-worker-1     Up ...            <-- không có healthcheck, chỉ cần Up
 airflow                      Up ... (healthy)
 ```
 
@@ -185,10 +185,10 @@ docker compose exec namenode hdfs dfs -ls /
 ### 5.2. Ghi/đọc thử một file trên HDFS
 
 ```powershell
-docker compose exec namenode sh -c "echo hello-biglearning > /tmp/probe.txt && hdfs dfs -mkdir -p /tmp && hdfs dfs -put -f /tmp/probe.txt /tmp/probe.txt && hdfs dfs -cat /tmp/probe.txt && hdfs dfs -rm /tmp/probe.txt"
+docker compose exec namenode sh -c "echo hello-bigdata > /tmp/probe.txt && hdfs dfs -mkdir -p /tmp && hdfs dfs -put -f /tmp/probe.txt /tmp/probe.txt && hdfs dfs -cat /tmp/probe.txt && hdfs dfs -rm /tmp/probe.txt"
 ```
 
-Kỳ vọng in ra: `hello-biglearning`.
+Kỳ vọng in ra: `hello-bigdata`.
 
 ### 5.3. Kiểm tra Spark cluster
 
@@ -311,113 +311,15 @@ docker compose exec postgres-db psql -U admin -d ecommerce -c "\dt"
 
 ---
 
-## 8. Lỗi thường gặp và cách xử lý
+## 8. Lỗi thường gặp và xử lý sự cố
 
-### 8.1. `port is already allocated`
+Xem hướng dẫn chi tiết cho từng thành phần (`port is already allocated`, thiếu RAM WSL2, Hive Metastore Derby, NiFi hostname/heap, Spark `writeLegacyFormat`, Airflow `docker.sock`, kiểm tra DAG `bigdata_ops_pipeline`) tại [`docs/runbook.md`](runbook.md).
 
-Cổng bị app khác chiếm (hay gặp: 5432, 8080, 8081). Kiểm tra:
-
-```powershell
-netstat -ano | findstr :8080
-```
-
-Sửa cổng trong `.env`, ví dụ:
-
-```ini
-POSTGRES_PORT=55432
-AIRFLOW_PORT=8088
-SPARK_MASTER_WEB_PORT=8082
-```
-
-Rồi chạy lại:
-
-```powershell
-docker compose up -d
-```
-
-### 8.2. `failed to connect to the docker API`
-
-Docker Desktop chưa chạy. Mở Docker Desktop, chờ icon xanh, rồi thử lại.
-
-### 8.3. Container bị kill / exit code 137 / máy ì
-
-Thiếu RAM. Tăng RAM cho WSL2 (mục 1), hoặc giảm tài nguyên trong `.env`:
-
-```ini
-SPARK_WORKER_MEMORY=1G
-SPARK_WORKER_MEM_LIMIT=2g
-```
-
-### 8.4. `dependency failed to start: container hive-metastore is unhealthy`
-
-```powershell
-docker compose logs --tail=100 hive-metastore
-```
-
-- Nếu thấy `Version information not found in metastore` hoặc `jdbc:derby`:
-  kiểm tra biến môi trường phải là `HIVE_SITE_CONF_javax_jdo_option_ConnectionURL`
-  (không phải `HIVE_CORE_CONF_...`).
-- Nếu metastore-postgresql chưa sẵn sàng:
-
-```powershell
-docker compose restart hive-metastore
-```
-
-- Nếu schema hỏng, reset riêng metastore:
-
-```powershell
-docker compose rm -sf hive-metastore hive-server hive-metastore-postgresql
-docker volume rm biglearning_hive_metastore_data
-docker compose up -d
-```
-
-### 8.5. NameNode không lên / DataNode không kết nối
-
-```powershell
-docker compose logs --tail=100 namenode
-docker compose exec namenode hdfs dfsadmin -safemode leave
-```
-
-Nếu volume HDFS hỏng (chỉ khi mới chạy thử):
-
-```powershell
-docker compose down -v
-docker compose up -d
-```
-
-### 8.6. NiFi unhealthy nhưng UI vẫn mở được
-
-Đây là lỗi healthcheck cũ (đã sửa). Kiểm tra bên trong container:
-
-```powershell
-docker exec nifi sh -c 'curl -fk -s -o /dev/null -w "%{http_code}" https://$(hostname):8443/nifi-api/access/config'
-```
-
-Kỳ vọng: `200`. Nếu compose cũ vẫn dùng `localhost` trong healthcheck, cập nhật lại file compose
-(NiFi bind vào hostname container, không bind localhost).
-
-### 8.7. Spark job ghi ra `file://` thay vì HDFS
-
-```powershell
-docker compose exec spark-master env | findstr HADOOP_CONF_DIR
-```
-
-Kỳ vọng: `/opt/spark/hadoop-conf`. Kiểm tra file:
-
-```powershell
-docker compose exec spark-master cat /opt/spark/hadoop-conf/core-site.xml
-```
-
-Phải có `hdfs://namenode:9000`.
-
-### 8.8. Airflow không thấy DAG hoặc báo lỗi import
-
-DAG chính nằm tại [`dags/bigdata_ops_pipeline.py`](../dags/bigdata_ops_pipeline.py). Kiểm tra nhanh:
+Kiểm tra nhanh trạng thái DAG:
 
 ```powershell
 docker compose exec -T airflow airflow dags list
 docker compose exec -T airflow airflow dags list-import-errors
-docker compose logs --tail=100 airflow | findstr ERROR
 ```
 
 ---
@@ -498,7 +400,8 @@ docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000 -e "show
 
 | File | Nội dung |
 |---|---|
-| [`README.md`](../README.md) | Tổng quan, quickstart, kết quả kiểm chứng toàn dự án |
+| [`README.md`](../README.md) | Tổng quan rút gọn & Quickstart |
+| [`docs/TONG_QUAN.md`](TONG_QUAN.md) | Yêu cầu môi trường, cấu trúc thư mục, lệnh & kết quả kiểm chứng |
 | [`docs/KE_HOACH_XAY_DUNG.md`](KE_HOACH_XAY_DUNG.md) | Kế hoạch triển khai & vận hành (Phase 0–4) |
 | [`docs/PHAN_CHIA_CONG_VIEC.md`](PHAN_CHIA_CONG_VIEC.md) | Phân công 5 thành viên theo 5 mảng công việc chính |
 | [`docs/architecture.md`](architecture.md) | Kiến trúc công cụ, luồng vận hành, nguyên tắc thiết kế |

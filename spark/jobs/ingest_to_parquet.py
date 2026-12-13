@@ -30,7 +30,7 @@ def main() -> None:
     args = parser.parse_args()
 
     t0 = time.monotonic()
-    spark = build_spark("biglearning-ingest-to-parquet")
+    spark = build_spark("bigdata-ingest-to-parquet")
     try:
         ensure_hive_database(spark)
 

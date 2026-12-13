@@ -1,4 +1,4 @@
-# PHÂN CHIA CÔNG VIỆC NHÓM — DỰ ÁN BIGLEARNING (5 THÀNH VIÊN)
+# PHÂN CHIA CÔNG VIỆC NHÓM — DỰ ÁN BIG DATA (5 THÀNH VIÊN)
 ## Trọng tâm: Kiến trúc hệ thống, Công cụ lưu trữ – xử lý phân tán & Vận hành Big Data
 
 > Tài liệu phân công được căn chỉnh theo [`docs/KE_HOACH_XAY_DUNG.md`](KE_HOACH_XAY_DUNG.md) và hiện trạng [`docker-compose.yml`](../docker-compose.yml).

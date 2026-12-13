@@ -69,7 +69,7 @@ Chạy trực tiếp qua `.\scripts\dev.ps1 benchmark` (`python scripts/run_benc
 | `hive-metastore` | `0.64%` | `337.8 MiB / 1 GiB` | `32.99%` |
 | `namenode` | `0.19%` | `334.1 MiB / 1.465 GiB` | `22.27%` |
 | `spark-master` | `0.12%` | `185.9 MiB / 1 GiB` | `18.15%` |
-| `biglearning-spark-worker-1` | `0.12%` | `111.5 MiB / 3 GiB` | `3.63%` |
+| `bigdata-spark-worker-1` | `0.12%` | `111.5 MiB / 3 GiB` | `3.63%` |
 | `postgres-db` | `0.92%` | `59.75 MiB / 768 MiB` | `7.78%` |
 | `hive-metastore-postgresql` | `0.01%` | `51.02 MiB / 512 MiB` | `9.96%` |
 

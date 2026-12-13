@@ -29,7 +29,7 @@ def main() -> None:
     args = parser.parse_args()
 
     t0 = time.monotonic()
-    spark = build_spark("biglearning-sync-postgres-to-hive")
+    spark = build_spark("bigdata-sync-postgres-to-hive")
     try:
         ensure_hive_database(spark)
 

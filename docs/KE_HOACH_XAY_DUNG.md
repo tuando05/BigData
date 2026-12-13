@@ -4,7 +4,8 @@
 > Ngày lập: 23/11/2026 · Cập nhật định hướng: 30/11/2026
 > Phạm vi: **Tập trung sử dụng các công cụ và môi trường Big Data** (`Docker Compose`, `HDFS`, `Apache NiFi`, `PostgreSQL`, `Apache Spark`, `Apache Hive`, `Apache Airflow`) để triển khai lưu trữ, xử lý phân tán, điều phối, giám sát và vận hành hệ thống — **không đi sâu vào phân tích nghiệp vụ hay BI Dashboard**.
 >
-> **Trạng thái hiện tại (03/12/2026):** Toàn bộ **Phase 0 → Phase 4** đã hoàn thành & verify trên cụm thật (bao gồm Clean Rebuild từ `docker compose down -v` trong `14m 42s`, benchmark 1 vs 2 Spark workers, backup volume và hồ sơ kiến trúc/demo). Chi tiết benchmark: [`docs/benchmark.md`](benchmark.md).
+> **Trạng thái hiện tại:** Phase 0 (23/11/2026) và Phase 1 (02/12/2026) đã hoàn thành & verify (10/10 container Up, 27/27 file 3.45 GiB lên HDFS `/raw/clickstream`, `549,507` dòng `orders_raw`, template NiFi bền vững khi recreate). Chi tiết Phase 0: [`README.md`](../README.md) mục 9. Phase tiếp theo: **Phase 2 — Spark & Hive**.
+> **Trạng thái hiện tại:** Phase 0 (23/11/2026), Phase 1 & Phase 2 (02/12/2026) đã hoàn thành & verify (Parquet nén `3.4 G` → `796.1 M`, Hive `bigdata.*` + Postgres `pipeline_summary` khớp `26,560,620` events). Phase tiếp theo: **Phase 3 — Airflow LocalExecutor & DAG**.
 
 ---
 
@@ -184,6 +185,11 @@ Việc cần làm:
 4. `distributed_summary.py`: Tính thống kê kỹ thuật theo `(event_date, event_type)` (số bản ghi, tổng giá trị) để kiểm chứng Spark Shuffle/Aggregation trên cluster, ghi `/warehouse/daily_summary` (`bigdata.daily_summary`) và đồng bộ ra bảng `pipeline_summary` trong PostgreSQL.
 5. Kiểm tra bằng `beeline -u jdbc:hive2://localhost:10000` (`SHOW TABLES IN bigdata;`, `SELECT count(*) ...`) và theo dõi Stage/Executor trên Spark Master UI (`http://localhost:8081`).
 
+**Nghiệm thu Phase 2:**
+- [ ] Cả 3 job chạy thành công qua `spark-submit` trên full workload 3.45 GB, không OOM.
+- [ ] Chạy lại job lần 2 cho kết quả số dòng giống hệt lần 1 (idempotent).
+- [ ] HiveServer2 (`beeline`) truy vấn được cả 3 bảng `bigdata.clickstream_events`, `bigdata.orders`, `bigdata.daily_summary`.
+- [ ] Số dòng bảng `pipeline_summary` trong PostgreSQL khớp với `bigdata.daily_summary` trong Hive.
 **Nghiệm thu Phase 2 (✅ Đã verify 02/12/2026):**
 - [x] Cả 3 job chạy thành công qua `spark-submit` trên full workload 3.45 GB, không OOM (`ingest_to_parquet` `181.27s`, `sync_postgres_to_hive` `21.17s`, `distributed_summary` `26.41s`).
 - [x] Chạy lại job lần 2 cho kết quả số dòng giống hệt lần 1 (idempotent).
@@ -208,11 +214,11 @@ Việc cần làm:
    6. `verify_hive_and_audit`: đối soát nhanh số bảng/số dòng Hive & Postgres, ghi bản ghi hoàn tất vào `pipeline_audit`.
 4. Kiểm thử kịch bản lỗi (giả lập fail 1 task để verify cơ chế retry và log) và kịch bản chạy lại DAG lần 2 (idempotent).
 
-**Nghiệm thu Phase 3 (✅ Đã verify 02/12/2026):**
-- [x] Airflow UI (`http://localhost:8080`) nhận diện DAG `bigdata_ops_pipeline`, `LocalExecutor`, `0` lỗi import.
-- [x] DAG chạy xanh toàn trình 6/6 task trong `5m 10s` (`< 30 phút`) với full dataset 3.45 GB.
-- [x] Test fail 1 task (`simulate_failure=True`) xác nhận `retries=2` hoạt động (`try_number=3`, `state=failed`) và ghi bản ghi `FAILED` vào `pipeline_audit`.
-- [x] Bảng `pipeline_audit` ghi nhận đầy đủ thời gian, số dòng và trạng thái từng lần chạy.
+**Nghiệm thu Phase 3:**
+- [ ] Airflow UI (`http://localhost:8080`) nhận diện DAG `bigdata_ops_pipeline`, không có import error.
+- [ ] DAG chạy xanh toàn trình `< 30 phút` với full dataset 3.45 GB.
+- [ ] Test fail 1 task xác nhận `retries=2` hoạt động và log lỗi hiển thị rõ ràng.
+- [ ] Bảng `pipeline_audit` ghi nhận đầy đủ thời gian, số dòng và trạng thái từng lần chạy.
 
 ---
 
@@ -239,7 +245,7 @@ Việc cần làm:
 ## 4. CẤU TRÚC THƯ MỤC ĐÍCH
 
 ```
-BigLearning/
+BigData/
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
@@ -286,14 +292,14 @@ BigLearning/
 
 ---
 
-## 5. TIÊU CHÍ NGHIỆM THU TOÀN DỰ ÁN (✅ Đã hoàn thành 03/12/2026)
+## 5. TIÊU CHÍ NGHIỆM THU TOÀN DỰ ÁN
 
-- [x] Dựng lại từ `docker compose down -v` trên máy trắng (chỉ cần Docker) → 100% service `healthy`, pipeline hoàn tất trong `14 phút 42 giây` (`< 45 phút`).
-- [x] Apache NiFi ingest đủ 27 file (`3.45 GiB`) lên HDFS `/raw/clickstream`, không tràn heap, có template tái lập được (`nifi/templates/ecommerce_ingest.xml`).
-- [x] Spark chuyển đổi dữ liệu sang Parquet nén Snappy phân vùng trên HDFS (`3.4 G` → `797.1 M`, `31` blocks), đồng bộ JDBC 2 chiều với PostgreSQL và đăng ký bảng Hive truy vấn được qua `beeline`.
-- [x] Airflow (`LocalExecutor`) điều phối toàn trình DAG `bigdata_ops_pipeline`, có retry (`try_number=3`), idempotent và ghi nhật ký vào `pipeline_audit`.
-- [x] Có kết quả đo hiệu năng (`docs/benchmark.md`: CSV vs Parquet, 1 vs 2 Spark workers `+18.3%` cho job nặng, `docker stats`) và minh chứng kiểm thử chịu lỗi / backup volume.
-- [x] Đầy đủ sơ đồ kiến trúc (`docs/architecture.drawio`), `README.md`, `docs/runbook.md` và kịch bản demo vận hành 5 Web UI (`docs/DEMO_SCRIPT.md`).
+- [ ] Dựng lại từ `docker compose down -v` trên máy trắng (chỉ cần Docker) → 100% service `healthy`, pipeline hoàn tất trong `< 45 phút`.
+- [ ] Apache NiFi ingest đủ 27 file (~3.45 GB) lên HDFS `/raw/clickstream`, không tràn heap, có template tái lập được.
+- [ ] Spark chuyển đổi dữ liệu sang Parquet nén Snappy phân vùng trên HDFS, đồng bộ JDBC 2 chiều với PostgreSQL và đăng ký bảng Hive truy vấn được qua `beeline`.
+- [ ] Airflow (`LocalExecutor`) điều phối toàn trình DAG `bigdata_ops_pipeline`, có retry, idempotent và ghi nhật ký vào `pipeline_audit`.
+- [ ] Có kết quả đo hiệu năng (`docs/benchmark.md`: CSV vs Parquet, 1 vs 2 Spark workers, `docker stats`) và minh chứng kiểm thử chịu lỗi.
+- [ ] Đầy đủ sơ đồ kiến trúc (`docs/architecture.png`), `README.md`, `docs/runbook.md` và kịch bản demo vận hành 5 Web UI.
 
 ---
 

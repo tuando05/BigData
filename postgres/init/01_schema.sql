@@ -1,5 +1,5 @@
 -- =====================================================================
---  BigLearning - Phase 1: Schema PostgreSQL (nguon & audit van hanh)
+--  Big Data - Phase 1: Schema PostgreSQL (nguon & audit van hanh)
 --  Chay tu dong qua /docker-entrypoint-initdb.d hoac chay lai thu cong
 --  bang `psql -f` (100% idempotent).
 -- =====================================================================

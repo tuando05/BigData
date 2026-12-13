@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Lệnh tắt quản lý môi trường BigLearning trên Windows.
+    Lệnh tắt quản lý môi trường Big Data trên Windows.
 
 .EXAMPLE
     .\scripts\dev.ps1 up

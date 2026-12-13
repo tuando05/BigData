@@ -156,11 +156,11 @@ docker compose logs --tail=100 hive-metastore
 
 | Dữ liệu | Vị trí |
 |---|---|
-| HDFS | volume `biglearning_hadoop_namenode`, `..._datanode` |
-| PostgreSQL | volume `biglearning_postgres_data` |
-| Hive metastore schema | volume `biglearning_hive_metastore_data` |
-| NiFi flow | volume `biglearning_nifi_conf` (`flow.json.gz`) + template `nifi/templates/ecommerce_ingest.xml` |
-| Airflow log | volume `biglearning_airflow_logs` |
+| HDFS | volume `bigdata_hadoop_namenode`, `..._datanode` |
+| PostgreSQL | volume `bigdata_postgres_data` |
+| Hive metastore schema | volume `bigdata_hive_metastore_data` |
+| NiFi flow | volume `bigdata_nifi_conf` (`flow.json.gz`) + template `nifi/templates/ecommerce_ingest.xml` |
+| Airflow log | volume `bigdata_airflow_logs` |
 
 Sao lưu / khôi phục nhanh 3 volume cốt lõi (`postgres_data`, `hive_metastore_data`, `nifi_conf`) vào `./backups/`:
 

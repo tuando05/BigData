@@ -12,7 +12,7 @@ Xây dựng và vận hành nền tảng Big Data end-to-end trên Docker Compos
 
 ## 2. Sơ đồ thành phần
 
-![Kiến trúc hệ thống BigLearning](architecture.png)
+![Kiến trúc hệ thống Big Data](architecture.png)
 
 > File nguồn chỉnh sửa được bằng draw.io / diagrams.net: [`docs/architecture.drawio`](architecture.drawio).
 

@@ -1,6 +1,6 @@
-﻿<#
+<#
 .SYNOPSIS
-    Sao lưu và khôi phục các named volume quan trọng của BigLearning.
+    Sao lưu và khôi phục các named volume quan trọng của Big Data.
 
 .EXAMPLE
     .\scripts\backup_volumes.ps1 -Action backup
@@ -20,9 +20,9 @@ $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
     $volumes = @(
-        "biglearning_postgres_data",
-        "biglearning_hive_metastore_data",
-        "biglearning_nifi_conf"
+        "bigdata_postgres_data",
+        "bigdata_hive_metastore_data",
+        "bigdata_nifi_conf"
     )
 
     if ($Action -eq "backup") {

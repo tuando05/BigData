@@ -1,4 +1,4 @@
-"""DAG dieu phoi van hanh he thong Big Data (Phase 3 - BigLearning).
+"""DAG dieu phoi van hanh he thong Big Data (Phase 3).
 
 Luong 6 task van hanh (chay song song 2 nhanh Spark duoi LocalExecutor):
     check_cluster_health
@@ -129,7 +129,7 @@ def _exec_in_container(container_name: str, cmd: list[str] | str) -> str:
     catchup=False,
     max_active_runs=1,
     default_args={
-        "owner": "biglearning",
+        "owner": "bigdata",
         "retries": 2,
         "retry_delay": timedelta(seconds=20),
         "on_failure_callback": _on_task_failure,
@@ -141,7 +141,7 @@ def _exec_in_container(container_name: str, cmd: list[str] | str) -> str:
             description="Dat True de gia lap loi o task check_cluster_health nham test retry & audit",
         ),
     },
-    tags=["biglearning", "phase3", "ops"],
+    tags=["bigdata", "phase3", "ops"],
 )
 def bigdata_ops_pipeline() -> None:
     @task

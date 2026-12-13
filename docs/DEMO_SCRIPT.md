@@ -29,12 +29,12 @@
 - Giới thiệu cơ chế sao lưu nhanh volume qua `.\scripts\backup_volumes.ps1 -Action backup`.
 
 ### Phần 2 — Lưu trữ phân tán HDFS & Thu thập dữ liệu lớn với Apache NiFi (TV2 — 2.5 phút)
-- Mở **Tab 2 (NiFi)**: chỉ rõ Process Group `BigLearning Clickstream Ingest` (`ListFile → FetchFile → PutHDFS → LogAttribute`), giải thích Backpressure (`50` object / `512 MB`) và lý do không dùng `SplitText` với file 140 MB.
+- Mở **Tab 2 (NiFi)**: chỉ rõ Process Group `Big Data Clickstream Ingest` (`ListFile → FetchFile → PutHDFS → LogAttribute`), giải thích Backpressure (`50` object / `512 MB`) và lý do không dùng `SplitText` với file 140 MB.
 - Mở **Tab 1 (HDFS NameNode → Utilities → Browse the file system)**: mở `/raw/clickstream` cho thấy đủ 27 file (`3.45 GiB`, `53` blocks).
 - Chạy `.\scripts\dev.ps1 verify` trên terminal minh họa đối soát tự động 27 file HDFS + `549,507` dòng `orders_raw` và ghi audit vào PostgreSQL.
 
 ### Phần 3 — Xử lý phân tán Spark & Catalog Hive (TV3 — 3 phút)
-- Mở **Tab 3 (Spark Master UI)**: chỉ rõ Worker đang đăng ký và danh sách Completed Applications (`biglearning-ingest-to-parquet`, `biglearning-sync-postgres-to-hive`, `biglearning-distributed-summary`).
+- Mở **Tab 3 (Spark Master UI)**: chỉ rõ Worker đang đăng ký và danh sách Completed Applications (`bigdata-ingest-to-parquet`, `bigdata-sync-postgres-to-hive`, `bigdata-distributed-summary`).
 - Quay lại **Tab 1 (HDFS)** duyệt `/warehouse/clickstream_parquet` cho thấy phân vùng 31 ngày (`event_date=2019-10-01` … `31`) và tỷ lệ nén **3.45 GiB → 796.1 MiB (~4.4x)**.
 - Mở **Tab 4 (HiveServer2)** và chạy lệnh kiểm chứng trên terminal:
   ```powershell

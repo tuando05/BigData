@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tai du lieu nguon (2019-Oct.csv) va PostgreSQL JDBC driver cho BigLearning.
+"""Tai du lieu nguon (2019-Oct.csv) va PostgreSQL JDBC driver cho Big Data.
 
 Vi du:
     # Chi kiem tra / tai JDBC driver cho Spark (postgresql-42.7.14.jar)
@@ -52,7 +52,7 @@ def _download_file(url: str, dest: Path, chunk_size: int = 4 * 1024 * 1024) -> N
     """Tai file qua HTTP/HTTPS vao file .part roi doi ten nguyen tu."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     part_path = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": "BigLearning-Downloader/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "BigData-Downloader/1.0"})
 
     print(f"[download] Dang tai: {url}")
     t0 = time.monotonic()
@@ -219,7 +219,7 @@ def run_prepare(input_csv: Path, max_rows: int | None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Tai JDBC driver PostgreSQL va dataset 2019-Oct.csv cho BigLearning"
+        description="Tai JDBC driver PostgreSQL va dataset 2019-Oct.csv cho Big Data"
     )
     parser.add_argument(
         "--only-jar",

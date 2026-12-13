@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Khoi tao cau truc thu muc HDFS cho du an BigLearning (idempotent).
+# Khoi tao cau truc thu muc HDFS cho du an Big Data (idempotent).
 set -euo pipefail
 
 echo "[init_hdfs] Cho NameNode thoat safe mode..."

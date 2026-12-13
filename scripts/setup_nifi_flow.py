@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tu dong tao, quan ly va export flow Apache NiFi cho Phase 1 (BigLearning).
+"""Tu dong tao, quan ly va export flow Apache NiFi cho Phase 1 (Big Data).
 
 Chay sau khi `docker compose up -d` va container `nifi` dat trang thai healthy:
     python scripts/setup_nifi_flow.py --start
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-PROCESS_GROUP_NAME = "BigLearning Clickstream Ingest"
+PROCESS_GROUP_NAME = "Big Data Clickstream Ingest"
 TEMPLATE_NAME = "ecommerce_ingest"
 TEMPLATE_PATH = ROOT_DIR / "nifi" / "templates" / f"{TEMPLATE_NAME}.xml"
 
@@ -243,7 +243,7 @@ def create_connection(
 
 
 def build_ingest_flow(client: NiFiClient, root_id: str) -> str:
-    """Tao Process Group `BigLearning Clickstream Ingest` day du 5 processor."""
+    """Tao Process Group `Big Data Clickstream Ingest` day du 5 processor."""
     print(f"[setup_nifi] Dang tao Process Group '{PROCESS_GROUP_NAME}'...")
     pg = client.post(
         f"/nifi-api/process-groups/{root_id}/process-groups",
@@ -252,7 +252,7 @@ def build_ingest_flow(client: NiFiClient, root_id: str) -> str:
             "component": {
                 "name": PROCESS_GROUP_NAME,
                 "position": {"x": 200.0, "y": 180.0},
-                "comments": "BigLearning Phase 1: ListFile -> FetchFile -> PutHDFS (/raw/clickstream)",
+                "comments": "Big Data Phase 1: ListFile -> FetchFile -> PutHDFS (/raw/clickstream)",
             },
         },
     )
@@ -383,7 +383,7 @@ def export_template(client: NiFiClient, root_id: str, pg_id: str) -> None:
         f"/nifi-api/process-groups/{root_id}/templates",
         {
             "name": TEMPLATE_NAME,
-            "description": "BigLearning Phase 1: Clickstream ingest to HDFS /raw/clickstream",
+            "description": "Big Data Phase 1: Clickstream ingest to HDFS /raw/clickstream",
             "snippetId": snippet_id,
         },
     )

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <template encoding-version="1.3">
-    <description>BigLearning Phase 1: Clickstream ingest to HDFS /raw/clickstream</description>
+    <description>Big Data Phase 1: Clickstream ingest to HDFS /raw/clickstream</description>
     <groupId>39d2bed7-01a2-1000-a7fe-b38e17587af0</groupId>
     <name>ecommerce_ingest</name>
     <snippet>
@@ -11,7 +11,7 @@
                 <x>0.0</x>
                 <y>0.0</y>
             </position>
-            <comments>BigLearning Phase 1: ListFile -&gt; FetchFile -&gt; PutHDFS (/raw/clickstream)</comments>
+            <comments>Big Data Phase 1: ListFile -&gt; FetchFile -&gt; PutHDFS (/raw/clickstream)</comments>
             <contents>
                 <connections>
                     <id>23c0daff-9959-342c-0000-000000000000</id>
@@ -1016,7 +1016,7 @@
             <defaultFlowFileExpiration>0 sec</defaultFlowFileExpiration>
             <flowfileConcurrency>UNBOUNDED</flowfileConcurrency>
             <flowfileOutboundPolicy>STREAM_WHEN_AVAILABLE</flowfileOutboundPolicy>
-            <name>BigLearning Clickstream Ingest</name>
+            <name>Big Data Clickstream Ingest</name>
             <variables/>
         </processGroups>
     </snippet>

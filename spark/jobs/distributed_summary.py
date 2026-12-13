@@ -29,7 +29,7 @@ def main() -> None:
     args = parser.parse_args()
 
     t0 = time.monotonic()
-    spark = build_spark("biglearning-distributed-summary")
+    spark = build_spark("bigdata-distributed-summary")
     try:
         ensure_hive_database(spark)
 

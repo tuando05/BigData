@@ -1,4 +1,4 @@
-"""Thanh phan dung chung cho cac Spark job Phase 2 (BigLearning)."""
+"""Thanh phan dung chung cho cac Spark job Phase 2 (Big Data)."""
 
 from __future__ import annotations
 

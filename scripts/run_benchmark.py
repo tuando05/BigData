@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Script do benchmark he thong BigLearning (Phase 4).
+"""Script do benchmark he thong Big Data (Phase 4).
 
 Thu thap tu dong:
   1. Dung luong & so block HDFS: /raw/clickstream vs /warehouse/*.
