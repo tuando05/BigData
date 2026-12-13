@@ -81,7 +81,22 @@ data/logs/clickstream_*.log    # sinh tự động (27 file, ~3.45 GB)
 
 Bỏ qua bước này.
 
-### Trường hợp chỉ có `2019-Oct.csv`
+### Trường hợp chưa có `2019-Oct.csv` hoặc thiếu `postgresql-42.7.14.jar`
+
+Chạy từ **thư mục gốc project**:
+
+```powershell
+# Tải JDBC driver + 2019-Oct.csv (qua Kaggle CLI) và tự động tách dữ liệu:
+python scripts/download_data.py --prepare
+
+# Hoặc tải trực tiếp từ URL (.csv / .zip / .gz):
+python scripts/download_data.py --url <LINK_TAI_TRUC_TIEP> --prepare
+
+# Nếu chỉ cần tải JDBC driver cho Spark (đã có sẵn data/):
+python scripts/download_data.py --only-jar
+```
+
+### Trường hợp đã có sẵn `2019-Oct.csv`, cần tách lại `orders.csv` và `data/logs/`
 
 Chạy từ **thư mục gốc project**:
 
@@ -90,12 +105,14 @@ python scripts/prepare.py
 ```
 
 Script sẽ:
+- tự động xóa các file `clickstream_*.log` cũ trong `data/logs/` (tránh lẫn dữ liệu giữa các lần chạy),
 - lọc bỏ dòng lỗi/thiếu trường,
 - tách các dòng `purchase` → `data/orders.csv`,
 - tách các dòng còn lại → `data/logs/clickstream_1.log` … `clickstream_27.log` (mỗi file 1 triệu dòng).
 
 > Lưu ý: chạy full file sẽ mất vài phút và cần thêm ~4 GB dung lượng đĩa.
-> Muốn chạy thử nhanh, mở `scripts/prepare.py` và đặt `max_valid_rows = 5_000_000`.
+> Muốn chạy thử nhanh với bộ mẫu nhỏ (~650 MB), truyền cờ dòng lệnh:
+> `python scripts/prepare.py --max-rows 5000000`
 
 Kiểm tra kết quả:
 
@@ -244,6 +261,8 @@ Mở http://localhost:8080/health — kỳ vọng `{"metadatabase":{"status":"he
 ```powershell
 .\scripts\dev.ps1 up                  # bật hệ thống
 .\scripts\dev.ps1 health              # xem trạng thái container
+.\scripts\dev.ps1 download-data       # tải 2019-Oct.csv & JDBC driver
+.\scripts\dev.ps1 prepare-data        # tách 2019-Oct.csv -> orders.csv + logs
 .\scripts\dev.ps1 init-hdfs           # tạo thư mục /raw, /warehouse trên HDFS
 .\scripts\dev.ps1 init-pg             # tạo schema & nạp orders.csv vào orders_raw
 .\scripts\dev.ps1 setup-nifi          # dựng flow NiFi, export template & ingest

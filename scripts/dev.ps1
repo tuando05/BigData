@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Lệnh tắt quản lý môi trường BigLearning trên Windows.
 
@@ -10,7 +10,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("help", "up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "trigger-dag", "backup", "benchmark", "beeline", "stats")]
+    [ValidateSet("help", "up", "down", "reset", "ps", "health", "logs", "config", "hdfs", "psql", "spark", "urls", "download-data", "prepare-data", "init-hdfs", "init-pg", "setup-nifi", "verify", "init-hive", "run-spark", "trigger-dag", "backup", "benchmark", "beeline", "stats")]
     [string]$Action = "up",
 
     # Tên service khi dùng action "logs" (vd: namenode, nifi, airflow)
@@ -51,7 +51,7 @@ try {
         "help" {
             Write-Host "Cac lenh ho tro trong .\scripts\dev.ps1 <action>:" -ForegroundColor Cyan
             Write-Host "  up | down | reset | ps | health | logs [service] | config | urls"
-            Write-Host "  init-hdfs | init-pg | setup-nifi | verify"
+            Write-Host "  download-data | prepare-data | init-hdfs | init-pg | setup-nifi | verify"
             Write-Host "  init-hive | run-spark | trigger-dag | beeline"
             Write-Host "  backup | benchmark | stats | hdfs | psql | spark"
         }
@@ -123,6 +123,12 @@ try {
             Write-Host "Airflow       : http://localhost:$airflowPort"
             Write-Host "PostgreSQL    : localhost:$pgPort (db: $pgDb, user: $pgUser)"
         }
+        "download-data" {
+            python scripts\download_data.py
+        }
+        "prepare-data" {
+            python scripts\prepare.py
+        }
         "init-hdfs" {
             docker compose exec -T namenode bash /scripts/init_hdfs.sh
         }
@@ -149,12 +155,6 @@ try {
         "trigger-dag" {
             docker compose exec -T airflow airflow dags unpause bigdata_ops_pipeline
             docker compose exec -T airflow airflow dags trigger bigdata_ops_pipeline
-        }
-        "backup" {
-            .\scripts\backup_volumes.ps1 -Action backup
-        }
-        "benchmark" {
-            python scripts\run_benchmark.py
         }
         "beeline" {
             docker compose exec hive-server beeline -u jdbc:hive2://localhost:10000

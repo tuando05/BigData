@@ -36,12 +36,12 @@ Chi tiết kiến trúc & nguyên tắc vận hành: [`docs/architecture.md`](do
 - Docker Compose v2 (`docker compose version`).
 - Git (khuyến nghị).
 - Dữ liệu workload (không commit):
-  - `data/2019-Oct.csv` — file gốc
+  - `data/2019-Oct.csv` — file gốc (tải bằng `python scripts/download_data.py`)
   - `data/orders.csv` — sinh bởi `python scripts/prepare.py`
   - `data/logs/clickstream_*.log` — sinh bởi `python scripts/prepare.py`
-- JDBC driver cho Spark: đặt `postgresql-42.7.14.jar` trong `spark/jars/` (được mount vào `/opt/spark-apps/jars/postgresql-42.7.14.jar`).
+- JDBC driver cho Spark: đặt `postgresql-42.7.14.jar` trong `spark/jars/` (hoặc chạy `python scripts/download_data.py --only-jar` để tự tải từ Maven Central).
 
-> Nếu chưa có `orders.csv` / `logs/`, chạy `python scripts/prepare.py` trước.
+> Nếu mới clone repo, chạy `python scripts/download_data.py --prepare` để tự động tải JDBC driver + `2019-Oct.csv` và tách dữ liệu đầu vào.
 
 ---
 
@@ -118,7 +118,8 @@ BigLearning/
 ├── airflow/                # Dockerfile, requirements.txt cho LocalExecutor
 ├── dags/                   # Airflow DAG bigdata_ops_pipeline.py
 ├── scripts/
-│   ├── prepare.py          # tách dữ liệu workload
+│   ├── download_data.py    # tải 2019-Oct.csv & JDBC driver
+│   ├── prepare.py          # lọc & tách dữ liệu workload
 │   ├── dev.ps1             # lệnh tắt vận hành trên Windows
 │   ├── init_hdfs.sh        # khởi tạo thư mục HDFS
 │   ├── setup_nifi_flow.py  # tự động dựng, export & chạy flow NiFi

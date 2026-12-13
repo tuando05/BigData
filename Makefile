@@ -3,7 +3,7 @@ COMPOSE := docker compose
 POSTGRES_USER ?= admin
 POSTGRES_DB ?= ecommerce
 
-.PHONY: help up down reset ps logs health config hdfs psql spark-version init-hdfs init-pg setup-nifi verify init-hive run-spark trigger-dag backup benchmark beeline stats
+.PHONY: help up down reset ps logs health config hdfs psql spark-version download-data prepare-data init-hdfs init-pg setup-nifi verify init-hive run-spark trigger-dag backup benchmark beeline stats
 
 help:
 	@echo "up            - khoi dong toan bo he thong"
@@ -16,6 +16,8 @@ help:
 	@echo "hdfs          - liet ke thu muc goc HDFS"
 	@echo "psql          - mo psql cua database ecommerce"
 	@echo "spark-version - kiem tra Spark"
+	@echo "download-data - tai 2019-Oct.csv va PostgreSQL JDBC driver"
+	@echo "prepare-data  - tach du lieu nguon thanh orders.csv + clickstream_*.log"
 	@echo "init-hdfs     - khoi tao thu muc HDFS Phase 1"
 	@echo "init-pg       - khoi tao bang & nap orders_raw Phase 1"
 	@echo "setup-nifi    - tao, export template va chay flow NiFi"
@@ -60,6 +62,12 @@ psql:
 
 spark-version:
 	$(COMPOSE) exec spark-master /opt/spark/bin/spark-submit --version
+
+download-data:
+	python scripts/download_data.py
+
+prepare-data:
+	python scripts/prepare.py
 
 init-hdfs:
 	$(COMPOSE) exec -T namenode bash /scripts/init_hdfs.sh
